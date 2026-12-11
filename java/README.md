@@ -164,6 +164,7 @@ Generates a scoped access token for client-side hosted fields initialization.
   "data": {
     "transaction_id": "TRN_abc123xyz",
     "payment_method_id": "PMT_stored456",
+    "card_brand_transaction_id": "nklLZg7cu0PhCqxP",
     "customer_id": "CUS_789xyz",
     "amount": 25.00,
     "currency": "USD",
@@ -190,7 +191,7 @@ Supported `frequency` values: `Weekly`, `Bi-Weekly`, `Monthly`, `Quarterly`, `An
 
 ## StoredCredential Flow
 
-The initial charge uses `StoredCredentialType.INSTALLMENT` and `StoredCredentialSequence.FIRST` via `PaymentUtils.createRecurringSchedule()`. Future charges reference the returned `paymentMethodId` with `StoredCredentialSequence.SUBSEQUENT`. This meets card network requirements for recurring billing and avoids false fraud declines.
+The initial charge uses `StoredCredentialInitiator.CardHolder`, `StoredCredentialType.Recurring` and `StoredCredentialSequence.First` via `PaymentUtils.createRecurringSchedule()`, and calls `withRequestMultiUseToken(true)` so GP API stores the card. The returned `payment_method_id` is the stored multi-use `PMT_` token and `card_brand_transaction_id` is the scheme reference of the first charge. Future charges use both with `StoredCredentialSequence.Subsequent`. This meets card network requirements for recurring billing and avoids false fraud declines.
 
 ---
 
@@ -200,9 +201,9 @@ Use these in sandbox (`GP_API_ENVIRONMENT=sandbox`). CVV: `123`. Expiry: any fut
 
 | Brand | Card Number | Expected Result |
 |-------|-------------|-----------------|
-| Visa | 4263 9826 4026 9299 | Approved |
-| Mastercard | 5425 2334 2424 1200 | Approved |
-| Discover | 6011 0000 0000 0012 | Approved |
+| Visa | 4263 9700 0000 5262 | Approved |
+| Mastercard | 5425 2300 0000 4415 | Approved |
+| Discover | 6011 0000 0000 0087 | Approved |
 | Declined | 4000 1200 0000 1154 | Declined |
 
 ---
